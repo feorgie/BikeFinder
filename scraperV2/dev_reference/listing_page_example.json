@@ -1,0 +1,109 @@
+{
+  "total_products": 417,
+  "page_index": 1,
+  "items_per_page": 24,
+  "sample_cards": [
+    {
+      "card": {
+        "name": "Merida One-Forty 8000 Mountain Bike 2024 - Trail Full Suspension MTB",
+        "productId": 771300,
+        "externalId": 265647,
+        "uri": "/.Merida-One-Forty-8000-Mountain-Bike-2024-Trail-Full-Suspension-MTB_265647.htm",
+        "defaultImage": {
+          "src": "https://assets.tredz.co.uk/prodimg/265647/1/resize=width:1000.jpg",
+          "alt": "",
+          "type": "insetLarge"
+        },
+        "rrp": 6400,
+        "price": 3900,
+        "priceLabel": "",
+        "financeLabel": "FROM \u00a381.25 PM 0% APR",
+        "productComparisonBusy": false,
+        "productComparisonFull": false,
+        "rating": {
+          "totalReviews": 1,
+          "rating": 5
+        },
+        "compare": {
+          "value": false,
+          "show": true
+        },
+        "wishlist": {
+          "show": false,
+          "value": false
+        },
+        "variants": [
+          {
+            "skuId": 961258,
+            "link": {
+              "href": "/.Merida-One-Forty-8000-Mountain-Bike-2024-Trail-Full-Suspension-MTB_265647.htm?variations=colour:Grey"
+            },
+            "image": {
+              "src": "https://assets.tredz.co.uk/prodimg/265647/2/resize=width:1000.jpg",
+              "alt": "",
+              "type": "insetLarge"
+            },
+            "colour": {
+              "name": "Grey",
+              "primary": "#4b4b4d",
+              "secondary": null,
+              "unavailable": false
+            }
+          }
+        ],
+        "cardTag": null
+      }
+    },
+    {
+      "card": {
+        "name": "Giant Trance X 2 Mountain Bike 2025 - Trail Full Suspension MTB",
+        "productId": 871453,
+        "externalId": 282030,
+        "uri": "/.Giant-Trance-X-2-Mountain-Bike-2025-Trail-Full-Suspension-MTB_282030.htm",
+        "defaultImage": {
+          "src": "https://assets.tredz.co.uk/prodimg/282030/1/resize=width:1000.jpg",
+          "alt": "",
+          "type": "insetLarge"
+        },
+        "rrp": 3599,
+        "price": 1699,
+        "priceLabel": "",
+        "financeLabel": "FROM \u00a335.40 PM 0% APR",
+        "productComparisonBusy": false,
+        "productComparisonFull": false,
+        "rating": {
+          "totalReviews": 2,
+          "rating": 5
+        },
+        "compare": {
+          "value": false,
+          "show": true
+        },
+        "wishlist": {
+          "show": false,
+          "value": false
+        },
+        "variants": [
+          {
+            "skuId": 1062562,
+            "link": {
+              "href": "/.Giant-Trance-X-2-Mountain-Bike-2025-Trail-Full-Suspension-MTB_282030.htm?variations=colour:Aged%20Denim"
+            },
+            "image": {
+              "src": "https://assets.tredz.co.uk/prodimg/282030/1/resize=width:1000.jpg",
+              "alt": "",
+              "type": "insetLarge"
+            },
+            "colour": {
+              "name": "Aged Denim",
+              "primary": "#63869b",
+              "secondary": "#e8e9ea",
+              "unavailable": false
+            }
+          }
+        ],
+        "cardTag": null
+      }
+    }
+  ]
+}

@@ -13,6 +13,15 @@ Tredz embeds all product data in a `window.INITIAL_DATA` JavaScript object in th
 3. Sanitises JS-isms (`undefined` → `null`) so it's valid JSON
 4. Parses out pricing, variants, stock levels, and specs into a clean structure
 
+## Files
+
+| File | Purpose |
+|---|---|
+| `tredz_scraper.py` | Core scraper — fetches a single product page, extracts pricing/specs/variants |
+| `listing_crawler.py` | Crawls category listing pages (`/mountain-bikes?p=N`) to discover all product URLs |
+| `run_scraper.py` | Orchestrator — discovers products, scrapes each one, saves to SQLite |
+| `db.py` | SQLite storage — schema, upsert, and query functions |
+
 ## Setup
 
 ```bash
@@ -24,39 +33,77 @@ pip install requests
 
 ## Usage
 
+### Full pipeline (all mountain bikes)
+
 ```bash
-# Fetch two test URLs and cache the HTML locally (for offline development)
+# Live: crawl all listing pages, scrape every product, save to bikes.db
+python3 run_scraper.py
+
+# Live + cache: same as above, but save all HTML to dev_cache/ for offline re-runs
+python3 run_scraper.py --save
+
+# Offline: parse from cached HTML only (no network requests)
+python3 run_scraper.py --local
+
+# Discovery only: just list product URLs without scraping details
+python3 run_scraper.py --list-only
+```
+
+### Single product
+
+```bash
+# Fetch two test URLs and cache the HTML locally
 python3 tredz_scraper.py --save
 
-# Parse from cached HTML — no network requests
+# Parse from cached HTML
 python3 tredz_scraper.py --local
-
-# Live fetch (no caching)
-python3 tredz_scraper.py
 
 # Live fetch specific URLs
 python3 tredz_scraper.py "https://www.tredz.co.uk/.Some-Bike_12345.htm"
-
-# Combine: live fetch specific URLs and cache them
-python3 tredz_scraper.py --save "https://www.tredz.co.uk/.Some-Bike_12345.htm"
 ```
 
-## What it extracts
+## Database schema (bikes.db)
 
-| Field | Description |
-|---|---|
-| `product_id` | Tredz internal product ID |
-| `brand` | Manufacturer name (e.g. "Giant", "Marin") |
-| `name` | Product name |
-| `rrp` | Recommended retail price |
-| `current_price` | Current selling price (lowest across variants) |
-| `to_price` | Highest current price across variants |
-| `is_discounted` | `true` if current price < RRP |
-| `savings` | RRP - current price |
-| `discount_pct` | Percentage discount |
-| `promotion` | Promotional badge text (e.g. "End Of Season Bike Offers") |
-| `variants[]` | Per-SKU breakdown: size, colour, price, stock quantity |
-| `specs{}` | All product attributes (frame, fork, groupset, wheels, etc.) |
+**products** — one row per bike
+
+| Column | Type | Description |
+|---|---|---|
+| `product_id` | INTEGER PK | Tredz internal ID |
+| `brand` | TEXT | Manufacturer (e.g. "Giant") |
+| `name` | TEXT | Product name |
+| `url` | TEXT | Full product page URL |
+| `rrp` | REAL | Recommended retail price |
+| `current_price` | REAL | Current selling price |
+| `is_discounted` | INTEGER | 1 if on sale |
+| `discount_pct` | INTEGER | Percentage off |
+| `promotion` | TEXT | Promo badge text |
+| `scraped_at` | TEXT | ISO timestamp |
+
+**variants** — one row per SKU (size/colour combination)
+
+| Column | Type | Description |
+|---|---|---|
+| `sku_id` | INTEGER PK | SKU identifier |
+| `product_id` | INTEGER FK | Links to products |
+| `size` | TEXT | e.g. "M", "L", "XL" |
+| `colour` | TEXT | e.g. "Black/Grey" |
+| `price` | REAL | Price for this variant |
+| `in_stock` | INTEGER | 1 if available |
+| `stock_qty` | INTEGER | Units in stock |
+
+**specs** — one row per attribute
+
+| Column | Type | Description |
+|---|---|---|
+| `product_id` | INTEGER FK | Links to products |
+| `key` | TEXT | Attribute name (e.g. "Fork") |
+| `value` | TEXT | Attribute value |
+
+## Caching for development
+
+Run `--save` once to cache raw HTML to `dev_cache/`, then use `--local` for all subsequent dev work. This avoids hammering the Tredz server during development.
+
+`dev_cache/`, `venv/`, and `*.db` are gitignored. The `dev_reference/` examples are committed for quick reference.
 
 ## Example output
 
@@ -64,15 +111,11 @@ See `dev_reference/` for full JSON examples:
 
 - `regular_price_example.json` — Marin Rift Zone 1 (no discount)
 - `discounted_price_example.json` — Giant Trance X 2 (53% off, with promotion badge)
-
-## Caching for development
-
-Run `--save` once to cache raw HTML to `dev_cache/`, then use `--local` for all subsequent dev work. This avoids hammering the Tredz server during development.
-
-Both `dev_cache/` and `venv/` are gitignored. The `dev_reference/` examples are committed so they're available as a quick reference.
+- `listing_page_example.json` — sample listing page card data
 
 ## Known quirks
 
 - **`discountPercentage` from the site is unreliable** — it reports `0` even for heavily discounted products. The scraper calculates the real percentage when this happens.
 - **`undefined` in the JSON** — the `INITIAL_DATA` blob is JavaScript, not strict JSON. Contains ~40 `undefined` values that get replaced with `null` before parsing.
 - **Embedded `</script>` tags** — the JSON blob contains HTML content (cookie consent text) with literal `</script>` tags inside strings. A naive regex approach breaks on this; we use brace-counting instead.
+- **Listing page pagination** — the `productPages` array is sparse: page N's data sits at index N-1, with other slots as `None`.

@@ -23,6 +23,7 @@ import requests
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(SCRIPT_DIR, "dev_cache")
+BASE_URL = "https://www.tredz.co.uk"
 
 HEADERS = {
     "User-Agent": (
@@ -122,6 +123,8 @@ def parse_product(data: dict) -> dict:
     manufacturer = product_data.get("manufacturer", {}) or {}
     brand = manufacturer.get("name", "Unknown")
     product_id = product_data.get("id", "Unknown")
+    uri = product_data.get("uri", "")
+    url = f"{BASE_URL}{uri}" if uri else ""
 
     # --- Pricing (top-level aggregates across all SKUs) ---
     price_info = product_data.get("price", {})
@@ -178,6 +181,7 @@ def parse_product(data: dict) -> dict:
         "product_id": product_id,
         "brand": brand,
         "name": name,
+        "url": url,
         "rrp": rrp,
         "current_price": current_price,
         "to_price": to_price,
@@ -195,6 +199,8 @@ def print_product(product: dict) -> None:
     print("=" * 60)
     print(f"  {product['brand']} — {product['name']}")
     print(f"  Product ID: {product['product_id']}")
+    if product.get("url"):
+        print(f"  URL: {product['url']}")
     print("=" * 60)
 
     # Price block

@@ -2,3 +2,4 @@ dev_cache/
 __pycache__/
 *.pyc
 venv/
+*.db
