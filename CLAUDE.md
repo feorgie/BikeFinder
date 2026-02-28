@@ -63,9 +63,59 @@ python3 tredz_scraper.py --local
 python3 run_scraper.py --local
 ```
 
+## Client website (client/)
+
+Astro + React islands site for public-facing price comparison. Data comes from Supabase (Postgres).
+
+### Structure
+
+- `client/src/pages/` — Astro pages (SSG by default)
+  - `index.astro` — landing page with top deals and brand links
+  - `bikes/index.astro` — filterable bike listing (React island)
+  - `bikes/[slug].astro` — product detail (SSG, JSON-LD structured data)
+  - `compare.astro` — side-by-side spec comparison (React island)
+  - `components/[hash].astro` — "bikes with this component" page (SSG)
+  - `api/go/[id].ts` — affiliate redirect endpoint (server-rendered)
+- `client/src/components/` — React islands
+  - `BikeListingIsland.tsx` — filter sidebar + product grid
+  - `CompareIsland.tsx` — bike comparison tool
+- `client/src/layouts/Layout.astro` — shared layout with nav, footer, SEO meta
+- `client/src/lib/` — shared utilities
+  - `supabase.ts` — Supabase client
+  - `types.ts` — TypeScript types for all tables
+  - `utils.ts` — formatPrice, makeSlug, productIdFromSlug
+
+### Data flow
+
+```
+Scraper → SQLite (bikes.db) → migrate_to_supabase.py → Supabase Postgres → Astro site
+```
+
+### Dev workflow
+
+```bash
+cd client
+cp .env.example .env   # fill in Supabase credentials
+npm install
+npm run dev
+```
+
+### Supabase setup
+
+1. Create a project at supabase.com
+2. Run `scraperV2/supabase_schema.sql` in the SQL editor
+3. Run `scraperV2/migrate_to_supabase.py` to sync data from SQLite
+4. Copy URL + anon key to `client/.env`
+
+### Affiliate tracking
+
+All "buy" buttons link to `/api/go/[productId]?retailer=tredz`. The endpoint logs the click to the `clicks` table and 302 redirects to the retailer URL (with affiliate params from `retailers` table).
+
 ## Conventions
 
 - Keep `db.py` as the single place for all DB logic (schema, hashing, queries)
 - Scraper files should not need to know about DB internals like component_hash
 - Scraper extracts data from `window.INITIAL_DATA` JS blob embedded in page source (not HTML scraping)
 - Brace-counting parser used instead of regex because the blob contains `</script>` inside strings
+- Slugs use format: `brand-name-productId` (e.g. `giant-trance-x-2-282030`)
+- All client-facing code lives in `client/` — never mix with scraper code

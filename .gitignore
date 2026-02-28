@@ -3,3 +3,13 @@ __pycache__/
 *.pyc
 venv/
 *.sqlite
+*.db
+
+# Client (Astro)
+client/node_modules/
+client/dist/
+client/.env
+
+# IDE
+.vscode/
+.idea/

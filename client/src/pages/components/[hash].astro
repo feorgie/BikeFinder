@@ -1,0 +1,61 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getAllSpecs, getProductIdsByComponentHash, getProductsByIds } from '../../lib/db';
+import { formatPrice, makeSlug } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const specs = await getAllSpecs();
+  const hashMap = new Map<string, { key: string; value: string | null }>();
+  for (const s of specs) {
+    if (!hashMap.has(s.component_hash)) {
+      hashMap.set(s.component_hash, { key: s.key, value: s.value });
+    }
+  }
+  return [...hashMap.entries()].map(([hash, info]) => ({
+    params: { hash },
+    props: { hash, componentKey: info.key, componentValue: info.value },
+  }));
+}
+
+const { hash, componentKey, componentValue } = Astro.props;
+
+const productIds = await getProductIdsByComponentHash(hash);
+const products = await getProductsByIds(productIds);
+---
+
+<Layout
+  title={`${componentKey}: ${componentValue}`}
+  description={`Mountain bikes with ${componentKey}: ${componentValue}. Compare ${productIds.length} bikes sharing this component.`}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-500 mb-6">
+      <a href="/bikes" class="hover:text-emerald-700">Bikes</a>
+      <span class="mx-1">/</span>
+      <span class="text-gray-900">Component</span>
+    </nav>
+
+    <h1 class="text-2xl font-bold mb-2">{componentKey}: {componentValue}</h1>
+    <p class="text-gray-500 mb-8">{productIds.length} bike{productIds.length !== 1 ? 's' : ''} with this component</p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {products.map((bike) => (
+        <a
+          href={`/bikes/${bike.slug || makeSlug(bike.brand, bike.name, bike.product_id)}`}
+          class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow block"
+        >
+          <div class="text-xs text-gray-500 mb-1">{bike.brand}</div>
+          <h3 class="font-semibold text-sm text-gray-900 mb-2 line-clamp-2">{bike.name}</h3>
+          <div class="flex items-baseline gap-2">
+            <span class="text-base font-bold text-emerald-700">{formatPrice(bike.current_price)}</span>
+            {bike.is_discounted && bike.rrp && (
+              <>
+                <span class="text-xs text-gray-400 line-through">{formatPrice(bike.rrp)}</span>
+                <span class="text-xs font-semibold text-red-600">-{bike.discount_pct}%</span>
+              </>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>

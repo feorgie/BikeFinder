@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getTopDeals, getBrandCounts } from '../lib/db';
+import { formatPrice, makeSlug } from '../lib/utils';
+
+const deals = await getTopDeals(6);
+const brandCounts = await getBrandCounts();
+const topBrands = [...brandCounts.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 8);
+---
+
+<Layout title="Mountain Bike Price Comparison" description="Compare mountain bike prices, specs, and components across UK retailers. Find the best deals on MTBs.">
+  <!-- Hero -->
+  <section class="bg-emerald-700 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+      <h1 class="text-4xl font-bold mb-4">Find Your Perfect Mountain Bike</h1>
+      <p class="text-lg text-emerald-100 mb-8 max-w-2xl mx-auto">
+        Compare prices, specs, and components across UK retailers. Never overpay for your next MTB.
+      </p>
+      <a href="/bikes" class="inline-block bg-white text-emerald-700 font-semibold px-6 py-3 rounded-lg hover:bg-emerald-50 transition-colors">
+        Browse All Bikes
+      </a>
+    </div>
+  </section>
+
+  <!-- Top Deals -->
+  {deals.length > 0 && (
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <h2 class="text-2xl font-bold mb-6">Top Deals</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {deals.map((bike) => (
+          <a href={`/bikes/${bike.slug || makeSlug(bike.brand, bike.name, bike.product_id)}`}
+             class="bg-white rounded-lg border border-gray-200 p-5 hover:shadow-md transition-shadow block">
+            <div class="text-sm text-gray-500 mb-1">{bike.brand}</div>
+            <h3 class="font-semibold text-gray-900 mb-3 line-clamp-2">{bike.name}</h3>
+            <div class="flex items-baseline gap-2">
+              <span class="text-lg font-bold text-emerald-700">{formatPrice(bike.current_price)}</span>
+              {bike.rrp && (
+                <span class="text-sm text-gray-400 line-through">{formatPrice(bike.rrp)}</span>
+              )}
+              {bike.discount_pct > 0 && (
+                <span class="text-sm font-semibold text-red-600">-{bike.discount_pct}%</span>
+              )}
+            </div>
+            {bike.promotion && (
+              <div class="mt-2 text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded inline-block">
+                {bike.promotion}
+              </div>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Browse by Brand -->
+  {topBrands.length > 0 && (
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <h2 class="text-2xl font-bold mb-6">Browse by Brand</h2>
+      <div class="flex flex-wrap gap-3">
+        {topBrands.map(([brand, count]) => (
+          <a href={`/bikes?brand=${encodeURIComponent(brand)}`}
+             class="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm font-medium hover:border-emerald-500 hover:text-emerald-700 transition-colors">
+            {brand} <span class="text-gray-400">({count})</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Layout>
