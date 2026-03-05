@@ -1,16 +1,35 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getAllProducts } from '../../lib/db';
+import { getAllProducts, getFilterSpecs } from '../../lib/db';
 import { base } from '../../lib/utils';
 import BikeListingIsland from '../../components/BikeListingIsland';
 
 const products = await getAllProducts();
 const brands = [...new Set(products.map((p) => p.brand))].sort();
+
+const filterSpecRows = await getFilterSpecs();
+
+// key → sorted unique values
+const specFilters: Record<string, string[]> = {};
+// productId → key → value
+const productSpecs: Record<number, Record<string, string>> = {};
+
+for (const row of filterSpecRows) {
+  if (!row.value) continue;
+  if (!specFilters[row.key]) specFilters[row.key] = [];
+  if (!specFilters[row.key].includes(row.value)) specFilters[row.key].push(row.value);
+  if (!productSpecs[row.product_id]) productSpecs[row.product_id] = {};
+  productSpecs[row.product_id][row.key] = row.value;
+}
+
+for (const key of Object.keys(specFilters)) {
+  specFilters[key].sort();
+}
 ---
 
 <Layout title="Mountain Bikes" description="Browse and compare mountain bikes. Filter by brand, price, and discount.">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <h1 class="text-3xl font-bold mb-6">Mountain Bikes</h1>
-    <BikeListingIsland client:load products={products} brands={brands} base={base} />
+    <BikeListingIsland client:load products={products} brands={brands} base={base} specFilters={specFilters} productSpecs={productSpecs} />
   </div>
 </Layout>

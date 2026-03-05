@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { formatPrice, makeSlug } from '../lib/utils';
 
 interface Product {
@@ -20,14 +20,35 @@ interface Props {
   products: Product[];
   brands: string[];
   base: string;
+  specFilters: Record<string, string[]>;
+  productSpecs: Record<number, Record<string, string>>;
 }
 
-export default function BikeListingIsland({ products, brands, base }: Props) {
+export default function BikeListingIsland({ products, brands, base, specFilters, productSpecs }: Props) {
   const [selectedBrands, setSelectedBrands] = useState<Set<string>>(new Set());
   const [maxPrice, setMaxPrice] = useState<number>(Infinity);
   const [minDiscount, setMinDiscount] = useState<number>(0);
   const [discountedOnly, setDiscountedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortKey>('brand');
+  const [selectedSpecs, setSelectedSpecs] = useState<Record<string, string>>({});
+
+  const specKeys = useMemo(() => Object.keys(specFilters).sort(), [specFilters]);
+
+  // Read ?spec=Key:Value from URL on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const specParam = params.get('spec');
+    if (specParam) {
+      const colonIdx = specParam.indexOf(':');
+      if (colonIdx > 0) {
+        const key = specParam.slice(0, colonIdx);
+        const value = specParam.slice(colonIdx + 1);
+        if (specFilters[key]?.includes(value)) {
+          setSelectedSpecs({ [key]: value });
+        }
+      }
+    }
+  }, []);
 
   const priceMax = useMemo(
     () => Math.max(...products.map((p) => p.current_price ?? 0)),
@@ -40,6 +61,11 @@ export default function BikeListingIsland({ products, brands, base }: Props) {
       if (p.current_price != null && p.current_price > maxPrice) return false;
       if (discountedOnly && !p.is_discounted) return false;
       if (p.discount_pct < minDiscount) return false;
+      for (const [key, value] of Object.entries(selectedSpecs)) {
+        if (!value) continue;
+        const pSpecs = productSpecs[p.product_id];
+        if (!pSpecs || pSpecs[key] !== value) return false;
+      }
       return true;
     });
 
@@ -57,7 +83,7 @@ export default function BikeListingIsland({ products, brands, base }: Props) {
     });
 
     return result;
-  }, [products, selectedBrands, maxPrice, discountedOnly, minDiscount, sortBy]);
+  }, [products, selectedBrands, maxPrice, discountedOnly, minDiscount, sortBy, selectedSpecs, productSpecs]);
 
   function toggleBrand(brand: string) {
     setSelectedBrands((prev) => {
@@ -67,6 +93,17 @@ export default function BikeListingIsland({ products, brands, base }: Props) {
       return next;
     });
   }
+
+  function setSpecFilter(key: string, value: string) {
+    setSelectedSpecs((prev) => {
+      const next = { ...prev };
+      if (value) next[key] = value;
+      else delete next[key];
+      return next;
+    });
+  }
+
+  const hasActiveFilters = selectedBrands.size > 0 || maxPrice !== Infinity || discountedOnly || Object.keys(selectedSpecs).length > 0;
 
   return (
     <div className="flex flex-col lg:flex-row gap-8">
@@ -154,13 +191,31 @@ export default function BikeListingIsland({ products, brands, base }: Props) {
             </div>
           </div>
 
-          {(selectedBrands.size > 0 || maxPrice !== Infinity || discountedOnly) && (
+          {/* Spec filters */}
+          {specKeys.map((key) => (
+            <div key={key}>
+              <label className="block text-xs font-bold uppercase tracking-widest mb-2">{key}</label>
+              <select
+                value={selectedSpecs[key] || ''}
+                onChange={(e) => setSpecFilter(key, e.target.value)}
+                className="w-full border-2 border-ink bg-cream px-3 py-2 text-sm font-body"
+              >
+                <option value="">Any</option>
+                {specFilters[key].map((val) => (
+                  <option key={val} value={val}>{val}</option>
+                ))}
+              </select>
+            </div>
+          ))}
+
+          {hasActiveFilters && (
             <button
               onClick={() => {
                 setSelectedBrands(new Set());
                 setMaxPrice(Infinity);
                 setDiscountedOnly(false);
                 setMinDiscount(0);
+                setSelectedSpecs({});
               }}
               className="text-sm font-bold text-hot hover:underline uppercase tracking-wider"
             >

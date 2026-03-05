@@ -137,26 +137,17 @@ export async function getSpecs(productId: number): Promise<Spec[]> {
   return rows as Spec[];
 }
 
-export async function getAllSpecs(): Promise<Spec[]> {
-  if (useSupabase) {
-    const sb = await getSupabase();
-    const { data } = await sb.from('specs').select('component_hash, key, value');
-    return (data ?? []) as Spec[];
-  }
-  const db = getSqlite();
-  const rows = db.prepare('SELECT component_hash, key, value FROM specs').all();
-  db.close();
-  return rows as Spec[];
-}
+const FILTER_SPEC_KEYS = ['Drivetrain Brand', 'Fork Brand', 'Wheel Size', 'Frame Material', 'Bike Suspension', 'Brake Type'];
 
-export async function getProductIdsByComponentHash(hash: string): Promise<number[]> {
+export async function getFilterSpecs(): Promise<Pick<Spec, 'product_id' | 'key' | 'value'>[]> {
   if (useSupabase) {
     const sb = await getSupabase();
-    const { data } = await sb.from('specs').select('product_id').eq('component_hash', hash);
-    return [...new Set((data ?? []).map((r: any) => r.product_id))];
+    const { data } = await sb.from('specs').select('product_id, key, value').in('key', FILTER_SPEC_KEYS);
+    return (data ?? []) as Pick<Spec, 'product_id' | 'key' | 'value'>[];
   }
   const db = getSqlite();
-  const rows = db.prepare('SELECT DISTINCT product_id FROM specs WHERE component_hash = ?').all(hash);
+  const placeholders = FILTER_SPEC_KEYS.map(() => '?').join(',');
+  const rows = db.prepare(`SELECT product_id, key, value FROM specs WHERE key IN (${placeholders})`).all(...FILTER_SPEC_KEYS);
   db.close();
-  return rows.map((r: any) => r.product_id);
+  return rows as Pick<Spec, 'product_id' | 'key' | 'value'>[];
 }

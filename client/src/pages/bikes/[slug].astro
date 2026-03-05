@@ -133,9 +133,7 @@ const jsonLd = {
             <div class="flex py-2 text-sm">
               <dt class="w-1/3 font-bold uppercase tracking-wider text-xs text-ink/60 pt-0.5">{s.key}</dt>
               <dd class="w-2/3">
-                <a href={`${base}/components/${s.component_hash}`} class="hover:text-hot hover:underline">
-                  {s.value}
-                </a>
+                <span>{s.value}</span>
               </dd>
             </div>
           ))}
