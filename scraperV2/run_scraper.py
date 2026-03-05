@@ -22,7 +22,8 @@ from tredz_scraper import scrape_product, print_product
 
 
 def run(*, use_cache: bool = False, save_cache: bool = False,
-        list_only: bool = False, delay: float = 1.5):
+        list_only: bool = False, brands: list[str] | None = None,
+        delay: float = 1.5):
     """Main scraping pipeline."""
 
     # --- Phase 1: Discover products from listing pages ---
@@ -33,7 +34,16 @@ def run(*, use_cache: bool = False, save_cache: bool = False,
     products = discover_all_products(
         use_cache=use_cache, save_cache=save_cache, delay=delay,
     )
-    print(f"\n  Discovered {len(products)} product URLs\n")
+    print(f"\n  Discovered {len(products)} product URLs")
+
+    if brands:
+        lower_brands = [b.lower() for b in brands]
+        products = [p for p in products if any(
+            p["name"].lower().startswith(b) for b in lower_brands
+        )]
+        print(f"  Filtered to {len(products)} products for brands: {', '.join(brands)}")
+
+    print()
 
     if list_only:
         for p in products:
@@ -89,8 +99,15 @@ def run(*, use_cache: bool = False, save_cache: bool = False,
 if __name__ == "__main__":
     args = sys.argv[1:]
 
+    # Parse --brands Giant,Marin
+    brands = None
+    for arg in args:
+        if arg.startswith("--brands="):
+            brands = [b.strip() for b in arg.split("=", 1)[1].split(",")]
+
     run(
         use_cache="--local" in args,
         save_cache="--save" in args,
         list_only="--list-only" in args,
+        brands=brands,
     )
