@@ -1,3 +1,6 @@
+/** Base path for internal links (strips trailing slash) */
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 /** Format a price in GBP */
 export function formatPrice(price: number | null | undefined): string {
   if (price == null) return 'N/A';

@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getAllProducts } from '../../lib/db';
+import { base } from '../../lib/utils';
 import BikeListingIsland from '../../components/BikeListingIsland';
 
 const products = await getAllProducts();
@@ -10,6 +11,6 @@ const brands = [...new Set(products.map((p) => p.brand))].sort();
 <Layout title="Mountain Bikes" description="Browse and compare mountain bikes. Filter by brand, price, and discount.">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <h1 class="text-3xl font-bold mb-6">Mountain Bikes</h1>
-    <BikeListingIsland client:load products={products} brands={brands} />
+    <BikeListingIsland client:load products={products} brands={brands} base={base} />
   </div>
 </Layout>

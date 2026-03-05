@@ -19,9 +19,10 @@ type SortKey = 'brand' | 'price-asc' | 'price-desc' | 'discount';
 interface Props {
   products: Product[];
   brands: string[];
+  base: string;
 }
 
-export default function BikeListingIsland({ products, brands }: Props) {
+export default function BikeListingIsland({ products, brands, base }: Props) {
   const [selectedBrands, setSelectedBrands] = useState<Set<string>>(new Set());
   const [maxPrice, setMaxPrice] = useState<number>(Infinity);
   const [minDiscount, setMinDiscount] = useState<number>(0);
@@ -71,14 +72,16 @@ export default function BikeListingIsland({ products, brands }: Props) {
     <div className="flex flex-col lg:flex-row gap-8">
       {/* Filter sidebar */}
       <aside className="lg:w-64 shrink-0">
-        <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-6 sticky top-4">
+        <div className="bg-panel border-2 border-ink p-4 space-y-6 sticky top-4">
+          <div className="font-heading text-sm uppercase tracking-wider border-b-2 border-ink pb-2 mb-4">Filters</div>
+
           {/* Sort */}
           <div>
-            <label className="block text-sm font-semibold mb-2">Sort by</label>
+            <label className="block text-xs font-bold uppercase tracking-widest mb-2">Sort by</label>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
+              className="w-full border-2 border-ink bg-cream px-3 py-2 text-sm font-body"
             >
               <option value="brand">Brand (A-Z)</option>
               <option value="price-asc">Price (low to high)</option>
@@ -89,7 +92,7 @@ export default function BikeListingIsland({ products, brands }: Props) {
 
           {/* Price */}
           <div>
-            <label className="block text-sm font-semibold mb-2">
+            <label className="block text-xs font-bold uppercase tracking-widest mb-2">
               Max price: {maxPrice === Infinity ? 'Any' : formatPrice(maxPrice)}
             </label>
             <input
@@ -102,23 +105,24 @@ export default function BikeListingIsland({ products, brands }: Props) {
                 const v = Number(e.target.value);
                 setMaxPrice(v >= priceMax ? Infinity : v);
               }}
-              className="w-full"
+              className="w-full accent-hot"
             />
           </div>
 
           {/* Discount filter */}
           <div>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm font-bold">
               <input
                 type="checkbox"
                 checked={discountedOnly}
                 onChange={(e) => setDiscountedOnly(e.target.checked)}
+                className="accent-hot"
               />
               On sale only
             </label>
             {discountedOnly && (
               <div className="mt-2">
-                <label className="block text-sm mb-1">Min discount: {minDiscount}%</label>
+                <label className="block text-xs mb-1 uppercase tracking-wider">Min discount: {minDiscount}%</label>
                 <input
                   type="range"
                   min={0}
@@ -126,7 +130,7 @@ export default function BikeListingIsland({ products, brands }: Props) {
                   step={5}
                   value={minDiscount}
                   onChange={(e) => setMinDiscount(Number(e.target.value))}
-                  className="w-full"
+                  className="w-full accent-hot"
                 />
               </div>
             )}
@@ -134,7 +138,7 @@ export default function BikeListingIsland({ products, brands }: Props) {
 
           {/* Brand filter */}
           <div>
-            <div className="text-sm font-semibold mb-2">Brand</div>
+            <div className="text-xs font-bold uppercase tracking-widest mb-2">Brand</div>
             <div className="max-h-48 overflow-y-auto space-y-1">
               {brands.map((brand) => (
                 <label key={brand} className="flex items-center gap-2 text-sm">
@@ -142,6 +146,7 @@ export default function BikeListingIsland({ products, brands }: Props) {
                     type="checkbox"
                     checked={selectedBrands.has(brand)}
                     onChange={() => toggleBrand(brand)}
+                    className="accent-hot"
                   />
                   {brand}
                 </label>
@@ -157,7 +162,7 @@ export default function BikeListingIsland({ products, brands }: Props) {
                 setDiscountedOnly(false);
                 setMinDiscount(0);
               }}
-              className="text-sm text-emerald-700 hover:underline"
+              className="text-sm font-bold text-hot hover:underline uppercase tracking-wider"
             >
               Clear all filters
             </button>
@@ -167,33 +172,35 @@ export default function BikeListingIsland({ products, brands }: Props) {
 
       {/* Results */}
       <div className="flex-1">
-        <p className="text-sm text-gray-500 mb-4">{filtered.length} bikes</p>
+        <p className="text-sm text-ink/50 mb-4 font-bold uppercase tracking-wider">{filtered.length} bikes</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((bike) => (
             <a
               key={bike.product_id}
-              href={`/bikes/${bike.slug || makeSlug(bike.brand, bike.name, bike.product_id)}`}
-              className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow block"
+              href={`${base}/bikes/${bike.slug || makeSlug(bike.brand, bike.name, bike.product_id)}`}
+              className="bg-panel border-2 border-ink p-4 block card-hover relative"
             >
-              <div className="text-xs text-gray-500 mb-1">{bike.brand}</div>
-              <h3 className="font-semibold text-sm text-gray-900 mb-2 line-clamp-2">{bike.name}</h3>
+              <div className="text-xs font-bold uppercase tracking-widest text-olive mb-1">{bike.brand}</div>
+              <h3 className="font-heading text-sm text-ink mb-2 line-clamp-2">{bike.name}</h3>
               <div className="flex items-baseline gap-2">
-                <span className="text-base font-bold text-emerald-700">
+                <span className="font-heading text-lg text-hot">
                   {formatPrice(bike.current_price)}
                 </span>
                 {bike.is_discounted && bike.rrp && (
                   <>
-                    <span className="text-xs text-gray-400 line-through">
+                    <span className="text-xs text-ink/40 line-through">
                       {formatPrice(bike.rrp)}
-                    </span>
-                    <span className="text-xs font-semibold text-red-600">
-                      -{bike.discount_pct}%
                     </span>
                   </>
                 )}
               </div>
+              {bike.is_discounted && bike.discount_pct > 0 && (
+                <span className="absolute top-2 right-2 bg-hot text-cream font-heading text-xs px-2 py-0.5 rotate-2">
+                  -{bike.discount_pct}%
+                </span>
+              )}
               {bike.promotion && (
-                <div className="mt-2 text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded inline-block">
+                <div className="mt-2 text-xs font-bold text-ink bg-cream border border-ink px-2 py-0.5 inline-block">
                   {bike.promotion}
                 </div>
               )}
@@ -201,7 +208,7 @@ export default function BikeListingIsland({ products, brands }: Props) {
           ))}
         </div>
         {filtered.length === 0 && (
-          <p className="text-gray-500 text-center py-12">No bikes match your filters.</p>
+          <p className="text-ink/50 text-center py-12 font-heading text-lg uppercase">No bikes match your filters.</p>
         )}
       </div>
     </div>
