@@ -23,6 +23,16 @@ if (!product) return Astro.redirect(`${base}/bikes`);
 
 const hasStock = variants.some((v) => v.in_stock);
 
+const offers = [
+  {
+    retailer: 'Tredz',
+    price: product.current_price,
+    rrp: product.rrp,
+    url: product.url,
+    inStock: hasStock,
+  },
+];
+
 // JSON-LD structured data
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -83,49 +93,36 @@ const jsonLd = {
         </div>
       )}
 
-      <div>
-        <span
-          class="inline-block bg-ink/30 text-cream/60 font-heading text-lg px-8 py-3 border-2 border-ink/30 uppercase tracking-wide cursor-not-allowed"
-        >
-          Buy — Coming Soon
-        </span>
-      </div>
     </div>
 
-    <!-- Variants -->
-    {variants.length > 0 && (
-      <div class="bg-panel border-2 border-ink p-6 mb-8">
-        <h2 class="font-heading text-lg mb-4 uppercase">Available Sizes & Colours</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead>
-              <tr class="border-b-2 border-ink text-left uppercase tracking-wider text-xs">
-                <th class="pb-2 font-bold">Size</th>
-                <th class="pb-2 font-bold">Colour</th>
-                <th class="pb-2 font-bold text-right">Price</th>
-                <th class="pb-2 font-bold text-right">Stock</th>
-              </tr>
-            </thead>
-            <tbody>
-              {variants.map((v) => (
-                <tr class={`border-b border-ink/20 ${!v.in_stock ? 'text-ink/30' : ''}`}>
-                  <td class="py-2">{v.size || '-'}</td>
-                  <td class="py-2">{v.colour || '-'}</td>
-                  <td class="py-2 text-right font-bold">{formatPrice(v.price)}</td>
-                  <td class="py-2 text-right">
-                    {v.in_stock ? (
-                      <span class="text-olive font-bold">{v.stock_qty} in stock</span>
-                    ) : (
-                      <span class="text-ink/30">Out of stock</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <!-- Current Prices -->
+    <div class="bg-panel border-2 border-ink p-6 mb-8">
+      <h2 class="font-heading text-lg mb-4 uppercase">Current Prices</h2>
+      <div class="space-y-3">
+        {offers.map((offer) => (
+          <div class="flex items-center justify-between border-b border-ink/20 last:border-0 pb-3 last:pb-0">
+            <div>
+              <div class="font-bold text-sm uppercase tracking-wider">{offer.retailer}</div>
+              {offer.inStock
+                ? <span class="text-xs text-olive font-bold">In stock</span>
+                : <span class="text-xs text-ink/30">Out of stock</span>
+              }
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-right">
+                <span class="font-heading text-xl text-hot">{formatPrice(offer.price)}</span>
+                {offer.rrp && offer.rrp > offer.price && (
+                  <span class="text-xs text-ink/40 line-through ml-2">{formatPrice(offer.rrp)}</span>
+                )}
+              </div>
+              <span class="inline-block bg-ink/30 text-cream/60 font-heading text-sm px-5 py-2 border-2 border-ink/30 uppercase tracking-wide cursor-not-allowed">
+                Buy Now
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
-    )}
+    </div>
 
     <!-- Specs -->
     {specs.length > 0 && (

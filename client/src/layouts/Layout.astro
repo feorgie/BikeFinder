@@ -41,7 +41,10 @@ const siteTitle = `${title} | BikeFinder`;
   <body class="bg-cream text-ink min-h-screen flex flex-col">
     <header class="bg-panel border-b-2 border-ink">
       <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <a href={`${base}/`} class="font-heading text-2xl text-hot tracking-tight">BIKEFINDER</a>
+        <a href={`${base}/`} class="flex items-center gap-2 font-heading text-2xl text-hot tracking-tight">
+          <img src={`${base}/logo_transparent.png`} alt="BikeFinder logo" class="h-10 w-auto" />
+          BIKEFINDER
+        </a>
         <div class="flex gap-6 text-sm font-bold uppercase tracking-widest">
           <a href={`${base}/bikes`} class="text-ink hover:text-hot transition-colors">Bikes</a>
         </div>
